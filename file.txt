@@ -1,0 +1,77 @@
+
+boot.bin:     formato de ficheiro binary
+
+
+Desmontagem da secção .data:
+
+00000000 <.data>:
+   0:	31 c0                	xor    %eax,%eax
+   2:	8e d8                	mov    %eax,%ds
+   4:	8e c0                	mov    %eax,%es
+   6:	8e d0                	mov    %eax,%ss
+   8:	b4 00                	mov    $0x0,%ah
+   a:	b0 13                	mov    $0x13,%al
+   c:	cd 10                	int    $0x10
+   e:	6a 02                	push   $0x2
+  10:	6a 64                	push   $0x64
+  12:	6a 64                	push   $0x64
+  14:	e8 18 00 83 c4       	call   0xc4830031
+  19:	06                   	push   %es
+  1a:	6a 02                	push   $0x2
+  1c:	68 b4 00 68 2c       	push   $0x2c6800b4
+  21:	01 6a 50             	add    %ebp,0x50(%edx)
+  24:	68 c8 00 e8 2d       	push   $0x2de800c8
+  29:	00 83 c4 0a eb 55    	add    %al,0x55eb0ac4(%ebx)
+  2f:	55                   	push   %ebp
+  30:	89 e5                	mov    %esp,%ebp
+  32:	50                   	push   %eax
+  33:	53                   	push   %ebx
+  34:	52                   	push   %edx
+  35:	56                   	push   %esi
+  36:	06                   	push   %es
+  37:	8b 1e                	mov    (%esi),%ebx
+  39:	86 7c 8e c3          	xchg   %bh,-0x3d(%esi,%ecx,4)
+  3d:	8b 46 06             	mov    0x6(%esi),%eax
+  40:	bb 40 01 f7 e3       	mov    $0xe3f70140,%ebx
+  45:	03 46 04             	add    0x4(%esi),%eax
+  48:	89 c6                	mov    %eax,%esi
+  4a:	8a 5e 08             	mov    0x8(%esi),%bl
+  4d:	26 88 1c 07          	mov    %bl,%es:(%edi,%eax,1)
+  51:	5e                   	pop    %esi
+  52:	5a                   	pop    %edx
+  53:	5b                   	pop    %ebx
+  54:	58                   	pop    %eax
+  55:	5d                   	pop    %ebp
+  56:	c3                   	ret
+  57:	55                   	push   %ebp
+  58:	89 e5                	mov    %esp,%ebp
+  5a:	53                   	push   %ebx
+  5b:	51                   	push   %ecx
+  5c:	52                   	push   %edx
+  5d:	8b 5e 0c             	mov    0xc(%esi),%ebx
+  60:	8b 56 06             	mov    0x6(%esi),%edx
+  63:	8b 4e 04             	mov    0x4(%esi),%ecx
+  66:	3b 56 0a             	cmp    0xa(%esi),%edx
+  69:	73 14                	jae    0x7f
+  6b:	53                   	push   %ebx
+  6c:	52                   	push   %edx
+  6d:	51                   	push   %ecx
+  6e:	e8 be ff 83 c4       	call   0xc4840031
+  73:	06                   	push   %es
+  74:	41                   	inc    %ecx
+  75:	3b 4e 08             	cmp    0x8(%esi),%ecx
+  78:	74 02                	je     0x7c
+  7a:	eb ef                	jmp    0x6b
+  7c:	42                   	inc    %edx
+  7d:	eb e4                	jmp    0x63
+  7f:	5a                   	pop    %edx
+  80:	59                   	pop    %ecx
+  81:	5b                   	pop    %ebx
+  82:	5d                   	pop    %ebp
+  83:	c3                   	ret
+  84:	eb fe                	jmp    0x84
+  86:	00 a0 00 00 00 00    	add    %ah,0x0(%eax)
+	...
+ 1fc:	00 00                	add    %al,(%eax)
+ 1fe:	55                   	push   %ebp
+ 1ff:	aa                   	stos   %al,%es:(%edi)
