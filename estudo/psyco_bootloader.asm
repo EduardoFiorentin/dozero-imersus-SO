@@ -15,12 +15,12 @@ start:
         int 0x10
 
 
-        ; exemplo de desenho de pixel
-        push 2          ; cor
-        push 100        ; linha
-        push 100        ; coluna
-        call putpixel
-        add sp, 6       ; limpa parametros da pilha
+        ; ; exemplo de desenho de pixel
+        ; push 2          ; cor
+        ; push 100        ; linha
+        ; push 100        ; coluna
+        ; call putpixel
+        ; add sp, 6       ; limpa parametros da pilha
         
         ; ; exemplo chamada funcao rect
         ; push 1          ; cor
@@ -32,15 +32,27 @@ start:
         ; add sp, 10       ; limpa parametros da pilha
 
 
-        ; exemplo chamada funcao rect
-        push 2          ; cor
-        push 180        ; yf
-        push 300        ; xf
-        push 80        ; y
-        push 200        ; x
-        call rect
-        add sp, 10       ; limpa parametros da pilha
+        ; ; exemplo chamada funcao rect
+        ; push 2          ; cor
+        ; push 180        ; yf
+        ; push 300        ; xf
+        ; push 80        ; y
+        ; push 200        ; x
+        ; call rect
+        ; add sp, 10       ; limpa parametros da pilha
 
+        mov cx, 0
+anima:
+        ; chamando desenharetangulos
+        push cx          ; cor inicial retangulos
+        call desenharetangulos
+        add sp, 2       ; limpa parametro da pilha
+
+        mov ah, 0       ; rotina de esperar uma tecla
+        int 0x16        ; interrupcao de teclado
+
+        inc cx
+        jmp anima
 
         ; finaliza programa
         jmp end
@@ -173,6 +185,79 @@ saidesenha:
         pop dx
         pop cx
         pop bx
+        pop bp
+        ret
+
+
+
+; 
+; Funcao desenharetangulos
+; 
+; Desenha um conjunto de retangulos empilhados e de tamanhos diferentes,
+; de fora para dentro, de forma que fiquem um dentro do outro
+; 
+; A cada camada, a cor eh incrementada
+;
+;
+; Parametros:
+;       corinicial - cor do primeiro retangulo - demais retangulos sao 
+;               valores incrementados da inicial 
+;
+desenharetangulos:
+        push bp
+        mov bp, sp
+
+        pusha           ; manda todos os registradores pra pilha
+
+        ; pilha: 
+        ; corinicial    addrs. ret.     bp antigo
+        ; [bp + 4]      [bp + 2]        [bp + 0]
+        ;                               bp/sp              
+
+        mov ax, [bp + 4]        ; cor inicial
+
+        ; coordenadas do primeiro retangulo (externo - maior)
+        ; relativas a resolucao usada -> 320 x 200
+        mov bx, 0               ; x inicial primeiro retangulo
+        mov cx, 0               ; y inicial primeiro retangulo
+        mov dx, 319             ; x final primeiro retangulo
+        mov si, 199             ; y final primeiro retangulo
+
+        ; di -> contador - inicia em 0
+        xor di, di
+
+        ; LOGICA DOS RETANGULOS INTERNOS
+        ; Cada novo retangulo deve ser menor do que o anterior e 
+        ; deve ficar no meio dele
+        ; assim, eh necessario incrementar as coordenadas iniciais (xin. e yin.)
+        ; e decrementar as finais (xfinal e yfinal)
+
+looprect:
+        ; desenha retangulo atual
+        ; empilhar parametros para desenharect
+        push ax         ; cor
+        push si         ; yfinal
+        push dx         ; xfinal
+        push cx         ; y inicial
+        push bx         ; x inicial
+        call rect
+        add sp, 10
+
+        ; prepara proximo rect
+        add bx, 5
+        add cx, 5
+        sub dx, 5
+        sub si, 5
+        inc di          ; incrementa contador
+        inc ax          ; muda para proxima cor
+
+        cmp di, 24
+        jz fimdesenha
+
+        jmp looprect    
+
+fimdesenha:
+        popa
         pop bp
         ret
 

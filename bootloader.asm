@@ -17,71 +17,35 @@ start:
         mov ds, ax
         mov es, ax
         mov ss, ax
+        mov sp, 0x7000
 
 
         ; carregar kernel na memoria
-        ; [...]
-
-
-        ; Imprimir na tela
-        mov ah, 0x0e        ; Rotina de impressao na tela - posicao atual do cursor
-        mov si, mens
-print:    
-        ; imprimir mensagem
-        mov al, [si]
-        cmp al, 0
-        jz modografico
-        int 0x10
-        inc si
-        jmp print
-
-
-modografico: 
-        ; rotina para esperar uma tecla
-        mov ah, 0
-        int 0x16
+        mov ah, 2       ; rotina de leitura de setores da bios
+        mov al, 4       ; quantos setores serao lidos
+        mov cl, 2       ; setor inicial de carregamento
         
-        
-        ; configuracao do modo de video
-        ; 
-        mov ah, 0       ; rotina de bios que seta para o modo de video
-        mov al, 0x13    ; 320 x 200 x 8 bits (256 cores)
-        int 0x10
+        ; parametros necessarios para emulacao da leitura de discos antigos
+        ; parametros ainda sao obrigatorios --------------
+        mov ch, 0       ; qual cilindro ler
+        mov dh, 0       ; qual a cabeca que le
+        mov dl, 0x80    ; manda ler do primeiro dispositivo conectado
 
-        ; desenhos
-        ; a regiao de memoria que eh usada para o modo grafico comeca em 0xa000 (x16 para o endereco real) e e segue com os bytes da sequencia
-        
-        ; como eh uma regiao fora do seguimento que usamos inicialmente, temos que usar outro (es)
-        mov ax, 0xa000
-        mov es, ax
-        mov di, 0
-        mov cl, 0
+        ; interrupcao da bios de carga de dados para RAM
+        int 0x13
 
-drawloop: 
+        ; executar kernel
+        ; definido no projeto que sera gravado a partir do endereco 0x1000
+        ; segmento + desloc
+        jmp 0x0000:0x1000
 
-
-        ; byte ptr - define o tamanho a ser gravado -> 1 byte
-        ; OBS: usa cx (16 bits) para conseguir contar todo o 
-        ; enderecamento de memoria correspondente a tela, mas
-        ; usa so a parte baixa para as cores (ainda fica 8 bits),
-        ; que eh o modo configurado
-        mov byte es:[di], ch
-
-        inc di
-        inc cx
-        cmp cx, 64000
-        je end
-        jmp drawloop 
-        jmp end
 
 end: 
-        jmp end
-
-mens    db "Iniciando sistema operacional Imersus!", 13, 10, "Pessione uma tecla para ir para o modo grafico...", 13, 10, 0
-    
 
         ; pular para nao executar os zeros que colocamos a seguir para completar 
         ; 512 Bytes necessarios para o bootloader
+        jmp end
+
 
 
 ; completar para ficar com exatamente 512 Bytes
@@ -97,7 +61,8 @@ dw 0xAA55   ; magic number de codigo bootavel
 ; nasm -f bin bootloader.asm -o boot.bin
 
 ; -f bin -> manda gerar um arquivo binario puro,
-; sem cabecalhos de sistemas operacionais
+; sem cabecalhos de sistemas operacionais - binario flat,
+; com endereços ja resolvidos
 
 
 ; VISUALIZAR BINARIO
