@@ -32,6 +32,7 @@ start:
         mov dl, 0x80    ; manda ler do primeiro dispositivo conectado
 
         ; interrupcao da bios de carga de dados para RAM
+        mov bx, 0x1000
         int 0x13
 
         ; executar kernel
