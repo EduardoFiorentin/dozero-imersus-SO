@@ -56,16 +56,3 @@ times 510 - ($ - $$) db 0
 ; Os ultimos 2 Bytes corrrespondem a bytes de assinatura especificos 
 dw 0xAA55   ; magic number de codigo bootavel 
 
-
-
-; COMPILAR 
-; nasm -f bin bootloader.asm -o boot.bin
-
-; -f bin -> manda gerar um arquivo binario puro,
-; sem cabecalhos de sistemas operacionais - binario flat,
-; com endereços ja resolvidos
-
-
-; VISUALIZAR BINARIO
-; objdump -D -b binary -mi386 boot.bin boot
-

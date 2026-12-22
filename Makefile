@@ -5,33 +5,39 @@ LD = ld
 CFLAGS = -m32 -ffreestanding
 LDFLAGS = -m elf_i386
 
-build: os.img
+build: ./build/os.img
 
-boot.bin: bootloader.asm
-	$(AS) -f bin bootloader.asm -o boot.bin
+./build/boot.bin: ./boot/bootloader.asm
+	$(AS) -f bin ./boot/bootloader.asm -o ./build/boot.bin
 
-kernel_entry.o: kernel_entry.asm
-	$(AS) -f elf32 kernel_entry.asm -o kernel_entry.o
+./build/kernel_entry.o: ./kernel/src/kernel_entry.asm
+	$(AS) -f elf32 ./kernel/src/kernel_entry.asm -o ./build/kernel_entry.o
 
-print_char.o: print_char.asm
-	$(AS) -f elf32 print_char.asm -o print_char.o
+./build/vga_putchar.o: ./kernel/drivers/vga_putchar.asm
+	$(AS) -f elf32 ./kernel/drivers/vga_putchar.asm -o ./build/vga_putchar.o
 
-kernel.o: kernel.c 
-	$(CC) $(CFLAGS) -c kernel.c -o kernel.o
+./build/kstdio.o: ./kernel/lib/src/kstdio.c
+	$(CC) $(CFLAGS) -c ./kernel/lib/src/kstdio.c -o ./build/kstdio.o
 
-kernel.elf: kernel_entry.o kernel.o print_char.o linker.ld
-	$(LD) $(LDFLAGS) -T linker.ld kernel_entry.o kernel.o print_char.o -o kernel.elf
+./build/tty.o: ./kernel/tty/tty.c
+	$(CC) $(CFLAGS) -c ./kernel/tty/tty.c -o ./build/tty.o
 
-kernel.bin: kernel.elf
-	objcopy -O binary kernel.elf kernel.bin
+./build/kernel.o: ./kernel/src/kernel.c 
+	$(CC) $(CFLAGS) -c ./kernel/src/kernel.c -o ./build/kernel.o
 
-os.img: boot.bin kernel.bin
-	cat boot.bin kernel.bin > os.img
+./build/kernel.elf: ./build/kernel_entry.o ./build/kernel.o ./build/vga_putchar.o ./build/tty.o ./build/kstdio.o linker.ld
+	$(LD) $(LDFLAGS) -T linker.ld ./build/kernel_entry.o ./build/kernel.o ./build/vga_putchar.o ./build/tty.o ./build/kstdio.o -o ./build/kernel.elf
+
+./build/kernel.bin: ./build/kernel.elf
+	objcopy -O binary ./build/kernel.elf ./build/kernel.bin
+
+./build/os.img: ./build/boot.bin ./build/kernel.bin
+	cat ./build/boot.bin ./build/kernel.bin > ./build/os.img
 
 
 clean:
 	rm *.o *.bin *.img *.elf
 
 run:
-	qemu-system-i386 -drive format=raw,file=os.img
+	qemu-system-i386 -drive format=raw,file=./build/os.img
 
