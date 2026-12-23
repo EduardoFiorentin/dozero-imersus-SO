@@ -144,6 +144,7 @@ void print_float(double num, unsigned char nd) {
                     nd = 6;
                 }
                 print_float(val, nd);
+                nd = 0;
             }
 
             // impressão de chars
@@ -177,4 +178,12 @@ void print_float(double num, unsigned char nd) {
 
     // reiniciar ponteiro dos argumentos
     va_end(args);
+}
+
+
+void kclear() {
+    tty.driver_putchar = vga_putchar;
+    tty.width = 80;
+    tty.height = 25;
+    tty_clear(&tty);
 }
