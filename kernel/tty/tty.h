@@ -7,5 +7,8 @@ typedef struct tty {
 } tty_t;
 
 
-void tty_putchar(tty_t *tty, char c);
-void tty_clear(tty_t *tty);
+void tty_putchar    (tty_t *tty, char c);
+void tty_clear      (tty_t *tty);
+
+int tty_write       (tty_t *tty, char *buffer, int size);
+int tty_read        ();

@@ -1,12 +1,18 @@
 #include <stdarg.h>
+#include "../../fs/fs.h"
 #include "../../tty/tty.h"
+#include "../../include/unistd.h"
+
+#define MAX_BUFF 1024
 
 extern void vga_putchar(char, int, int);
+extern tty_t tty_default;
 
-tty_t tty;
+char buffer[MAX_BUFF];
+int pos;
 
 void print_char(char c) {
-    tty_putchar(&tty, c);
+    buffer[pos++] = c;
 }
 
 
@@ -63,7 +69,6 @@ void print_hex(int num) {
 
 }
 
-
 void print_float(double num, unsigned char nd) {
     if (num < 0) {
         print_char('-');
@@ -102,11 +107,6 @@ void print_float(double num, unsigned char nd) {
 
     // numero de casas decimais sendo usado
     unsigned char nd = 0;
-
-    // TODO Refatorar tty depois
-    tty.driver_putchar = vga_putchar;
-    tty.width = 80;
-    tty.height = 25;
 
     while(*fmt) {   // *fmt != '\0'
         // ler caractere seguinte
@@ -176,14 +176,13 @@ void print_float(double num, unsigned char nd) {
         fmt++;
     }
 
+    write(STDOUT, buffer, pos);
+    pos = 0;
     // reiniciar ponteiro dos argumentos
     va_end(args);
 }
 
 
 void kclear() {
-    tty.driver_putchar = vga_putchar;
-    tty.width = 80;
-    tty.height = 25;
-    tty_clear(&tty);
+    tty_clear(&tty_default);
 }

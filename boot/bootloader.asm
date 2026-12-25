@@ -22,7 +22,7 @@ start:
 
         ; carregar kernel na memoria
         mov ah, 2       ; rotina de leitura de setores da bios
-        mov al, 4       ; quantos setores serao lidos
+        mov al, 34      ; quantos setores serao lidos
         mov cl, 2       ; setor inicial de carregamento
         
         ; parametros necessarios para emulacao da leitura de discos antigos

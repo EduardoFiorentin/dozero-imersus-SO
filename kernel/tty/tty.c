@@ -1,5 +1,8 @@
 #include "tty.h"
 
+tty_t tty_default;
+
+
 /**
  * 
  * Implementa o comportamento da impressão 
@@ -27,4 +30,10 @@ void tty_clear(tty_t *tty) {
     }
     tty->x = 0;
     tty->y = 0;
+}
+
+int tty_write(tty_t *tty, char *buffer, int size) {
+    for (int i = 0; i < size; i++) {
+        tty_putchar(tty, buffer[i]);
+    }
 }
