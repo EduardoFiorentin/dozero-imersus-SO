@@ -8,9 +8,11 @@ GLOBAL vga_putchar
 ; para impressao de caractere na tela
 ;
 ; Parâmetro:
-;   c - caracter a ser impresso
-;   x - posicao x do cursor do cursor
-;   y - posicao y do cursor do cursor 
+;   c   - caracter a ser impresso
+;   x   - posicao x do cursor do cursor
+;   y   - posicao y do cursor do cursor 
+;   bkc - cor de fundo 
+;   fgc - cor do texto
 ;
 vga_putchar:
     push ebp
@@ -24,6 +26,8 @@ vga_putchar:
     ; | c        | [bp + 8]
     ; | x        | [bp + 12]
     ; | y        | [bp + 16]
+    ; | bkc      | [bp + 20]
+    ; | fgc      | [bp + 24]
     ; ------------
 
     ; transformar posição do cursor x e y em posição na memoria
@@ -45,9 +49,25 @@ vga_putchar:
     add ax, cx      ; ax = 160y + 2x
 
     
+    ; Configuração de cores ------------------------------
+    
+    ; No modo texto, temos 8 bits de representação
+    ; 4 para cor do texto e 4 para o fundo
+    ; Nos parametros, temos 32 bits para cor do
+    ; texto e 32 para o fundo (nos menos significativos)
+    ; 
+    ; Para configurar, pegamos os 4 bits de cor de fundo, 
+    ; colocamos no registrador e deslocamos pra esquerda.
+    ; Depois, nos 4 bits menos significativos, colocamos
+    ; a cor do texto
+    
     ; bh e bl formam o bx, que representa os 16 bits 
     ; do caractere a ser desenhado
-    mov bh, 0x7              ; letra cinza e fundo preto
+    mov bh, [ebp + 20]      ; letra cinza e fundo preto
+    shl bh, 4
+    or bh, [ebp + 24]        ; coloca a cor do texto nos
+                            ; bits menos significativos
+    
     mov bl, [ebp + 8]       ; caractere a ser impresso
 
 
