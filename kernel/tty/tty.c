@@ -61,6 +61,11 @@ void tty_backgroundcolor(tty_t *tty, uint32_t color) {
     tty->bkcolor = color;
 }
 
+// controle de cursor
+void tty_setcursorpos(tty_t *tty, uint16_t x, uint16_t y) {
+    tty->driver_setcursorpos(x, y);    
+}
+
 
 // Funções de base
 // ---------------------------------------------------------
@@ -78,6 +83,7 @@ void tty_putchar(tty_t *tty, char c) {
         tty->driver_putchar(c, tty->x, tty->y, tty->bkcolor, tty->fgcolor);
         tty->x++;
     }
+    tty_setcursorpos(tty, tty->x, tty->y);
 }
 
 /**
@@ -92,5 +98,6 @@ void tty_clear(tty_t *tty) {
     }
     tty->x = 0;
     tty->y = 0;
+    tty_setcursorpos(tty, tty->x, tty->y);
 }
 

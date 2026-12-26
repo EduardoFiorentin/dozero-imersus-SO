@@ -1,8 +1,6 @@
 #include <stdint.h>
 #include "../proc/proc.h"
 #include "../tty/tty.h"
-// #include "../fs/file.h"
-// #include "../fs/file_ops.h"
 #include "../drivers/vga.h"
 #include "../include/stddef.h"
 #include "../include/unistd.h"
@@ -13,7 +11,8 @@ extern tty_t        tty_default;        // terminal padrão
 void kernel_init() {
     static process_t kernel_process;
     static tty_t tty = {
-        .driver_putchar = (void (*)(char, uint16_t, uint16_t, uint32_t, uint32_t)) vga_putchar,
+        .driver_putchar =       (void (*)(char, uint16_t, uint16_t, uint32_t, uint32_t)) vga_putchar,
+        .driver_setcursorpos = (void (*)(char, uint16_t, uint16_t, uint32_t, uint32_t)) vga_setcursorpos,
         .width = 80,                    // largura padrão
         .height = 25,                   // altura padrão
         .bkcolor = 0,                   // cor padrao do fundo
