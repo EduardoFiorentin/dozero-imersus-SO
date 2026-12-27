@@ -22,6 +22,8 @@ build: ./build/os.img
 ./build/inb.o: ./kernel/drivers/inb.asm
 	$(AS) -f elf32 ./kernel/drivers/inb.asm -o ./build/inb.o
 
+./build/kshell.o: ./kernel/shell/kshell.c
+	$(CC) $(CFLAGS) -c ./kernel/shell/kshell.c -o ./build/kshell.o
 
 ./build/kstdio.o: ./kernel/lib/src/kstdio.c
 	$(CC) $(CFLAGS) -c ./kernel/lib/src/kstdio.c -o ./build/kstdio.o
@@ -44,8 +46,8 @@ build: ./build/os.img
 ./build/kernel.o: ./kernel/src/kernel.c 
 	$(CC) $(CFLAGS) -c ./kernel/src/kernel.c -o ./build/kernel.o
 
-./build/kernel.elf: ./build/kernel_entry.o ./build/kernel.o ./build/vga_putchar.o ./build/tty.o ./build/kstdio.o ./build/init.o ./build/proc.o ./build/fs.o ./build/inb.o ./build/outb.o ./build/vga.o linker.ld
-	$(LD) $(LDFLAGS) -T linker.ld ./build/kernel_entry.o ./build/kernel.o ./build/vga_putchar.o ./build/tty.o ./build/kstdio.o ./build/init.o ./build/proc.o ./build/fs.o ./build/inb.o ./build/outb.o ./build/vga.o -o ./build/kernel.elf
+./build/kernel.elf: ./build/kernel_entry.o ./build/kernel.o ./build/vga_putchar.o ./build/tty.o ./build/kstdio.o ./build/init.o ./build/proc.o ./build/fs.o ./build/inb.o ./build/outb.o ./build/vga.o ./build/kshell.o linker.ld
+	$(LD) $(LDFLAGS) -T linker.ld ./build/kernel_entry.o ./build/kernel.o ./build/vga_putchar.o ./build/tty.o ./build/kstdio.o ./build/init.o ./build/proc.o ./build/fs.o ./build/inb.o ./build/outb.o ./build/vga.o ./build/kshell.o -o ./build/kernel.elf
 
 ./build/kernel.bin: ./build/kernel.elf
 	objcopy -O binary ./build/kernel.elf ./build/kernel.bin
