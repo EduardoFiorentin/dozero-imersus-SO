@@ -1,5 +1,6 @@
 #include "interpreter.h"
 #include "../include/stddef.h"
+#include "command.h"
 
 
 exec_t commandList[] = {
@@ -22,5 +23,5 @@ exec_t commandList[] = {
     {
         .identifier = "",
         .executor = NULL
-    }
-}
+    },
+};

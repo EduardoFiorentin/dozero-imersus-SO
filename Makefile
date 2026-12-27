@@ -1,64 +1,53 @@
-CC = gcc 
-AS = nasm 
-LD = ld 
+CC = gcc
+AS = nasm
+LD = ld
 
 CFLAGS = -m32 -ffreestanding
 LDFLAGS = -m elf_i386
 
-build: ./build/os.img
+# Adicione aqui os nomes dos arquivos do kernel, com extensão e sem caminho.
+# Mantenha kernel_entry.asm em primeiro para que o kernel inicie no endereço correto.
+SOURCES := kernel_entry.asm kernel.c
+SOURCES += vga_putchar.asm tty.c kstdio.c
+SOURCES += init.c proc.c fs.c
+SOURCES += inb.asm outb.asm vga.c
+SOURCES += kshell.c command.c commandlist.c 
+SOURCES += interpreter.c tokens.c kstring.c
 
-./build/boot.bin: ./boot/bootloader.asm
-	$(AS) -f bin ./boot/bootloader.asm -o ./build/boot.bin
+KERNEL_DIRS := $(shell find kernel -type d)
+vpath %.c $(KERNEL_DIRS)
+vpath %.asm $(KERNEL_DIRS)
 
-./build/kernel_entry.o: ./kernel/src/kernel_entry.asm
-	$(AS) -f elf32 ./kernel/src/kernel_entry.asm -o ./build/kernel_entry.o
+objects = $(addprefix build/,$(addsuffix .o,$(basename $(1))))
+OBJECTS := $(call objects,$(SOURCES))
 
-./build/vga_putchar.o: ./kernel/drivers/vga_putchar.asm
-	$(AS) -f elf32 ./kernel/drivers/vga_putchar.asm -o ./build/vga_putchar.o
+.PHONY: build clean run
 
-./build/outb.o: ./kernel/drivers/outb.asm
-	$(AS) -f elf32 ./kernel/drivers/outb.asm -o ./build/outb.o
+build: build/os.img
 
-./build/inb.o: ./kernel/drivers/inb.asm
-	$(AS) -f elf32 ./kernel/drivers/inb.asm -o ./build/inb.o
+build/:
+	mkdir -p $@
 
-./build/kshell.o: ./kernel/shell/kshell.c
-	$(CC) $(CFLAGS) -c ./kernel/shell/kshell.c -o ./build/kshell.o
+build/boot.bin: boot/bootloader.asm | build/
+	$(AS) -f bin $< -o $@
 
-./build/kstdio.o: ./kernel/lib/src/kstdio.c
-	$(CC) $(CFLAGS) -c ./kernel/lib/src/kstdio.c -o ./build/kstdio.o
+$(call objects,$(filter %.asm,$(SOURCES))): build/%.o: %.asm | build/
+	$(AS) -f elf32 $< -o $@
 
-./build/tty.o: ./kernel/tty/tty.c
-	$(CC) $(CFLAGS) -c ./kernel/tty/tty.c -o ./build/tty.o
+$(call objects,$(filter %.c,$(SOURCES))): build/%.o: %.c | build/
+	$(CC) $(CFLAGS) -c $< -o $@
 
-./build/init.o: ./kernel/init/init.c
-	$(CC) $(CFLAGS) -c ./kernel/init/init.c -o ./build/init.o
+build/kernel.elf: $(OBJECTS) linker.ld Makefile
+	$(LD) $(LDFLAGS) -T linker.ld $(OBJECTS) -o $@
 
-./build/fs.o: ./kernel/fs/fs.c
-	$(CC) $(CFLAGS) -c ./kernel/fs/fs.c -o ./build/fs.o
+build/kernel.bin: build/kernel.elf
+	objcopy -O binary $< $@
 
-./build/proc.o: ./kernel/proc/proc.c
-	$(CC) $(CFLAGS) -c ./kernel/proc/proc.c -o ./build/proc.o
-
-./build/vga.o: ./kernel/drivers/vga.c
-	$(CC) $(CFLAGS) -c ./kernel/drivers/vga.c -o ./build/vga.o
-
-./build/kernel.o: ./kernel/src/kernel.c 
-	$(CC) $(CFLAGS) -c ./kernel/src/kernel.c -o ./build/kernel.o
-
-./build/kernel.elf: ./build/kernel_entry.o ./build/kernel.o ./build/vga_putchar.o ./build/tty.o ./build/kstdio.o ./build/init.o ./build/proc.o ./build/fs.o ./build/inb.o ./build/outb.o ./build/vga.o ./build/kshell.o linker.ld
-	$(LD) $(LDFLAGS) -T linker.ld ./build/kernel_entry.o ./build/kernel.o ./build/vga_putchar.o ./build/tty.o ./build/kstdio.o ./build/init.o ./build/proc.o ./build/fs.o ./build/inb.o ./build/outb.o ./build/vga.o ./build/kshell.o -o ./build/kernel.elf
-
-./build/kernel.bin: ./build/kernel.elf
-	objcopy -O binary ./build/kernel.elf ./build/kernel.bin
-
-./build/os.img: ./build/boot.bin ./build/kernel.bin
-	cat ./build/boot.bin ./build/kernel.bin > ./build/os.img
-
+build/os.img: build/boot.bin build/kernel.bin
+	cat $^ > $@
 
 clean:
-	rm ./build/*.o ./build/*.bin ./build/*.img ./build/*.elf
+	rm -f build/*.o build/*.bin build/*.img build/*.elf
 
-run:
-	qemu-system-i386 -drive format=raw,file=./build/os.img
-
+run: build/os.img
+	qemu-system-i386 -drive format=raw,file=$<
