@@ -3,7 +3,7 @@
 #include "command.h"
 
 
-exec_t commandList[] = {
+exec_t commandlist[] = {
     {
         .identifier = "clear",
         .executor = exec_clear
@@ -17,8 +17,8 @@ exec_t commandList[] = {
         .executor = exec_setcolor
     },
     {
-        .executor = "echo",
-        .identifier = exec_echo
+        .identifier = "echo",
+        .executor = exec_echo
     },
     {
         .identifier = "",

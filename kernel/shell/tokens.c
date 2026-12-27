@@ -16,6 +16,8 @@ int gettokens(char *cmdstr, char tokens[MAX_TOKENS][MAX_TOKEN_LEN]) {
         // se chegou no final, não teve comando
         // sai do loop
         if (!*cmdstr) break;
+        
+        i = 0;
 
         // extrai token atual da string
         while (*cmdstr && *cmdstr != ' ' && i < MAX_TOKEN_LEN) {

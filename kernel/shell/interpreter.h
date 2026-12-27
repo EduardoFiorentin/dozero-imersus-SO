@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include "tokens.h"
 
-#define MAX_ARGS
+#define MAX_ARGS 17
 
 typedef struct {
     char *identifier;
@@ -44,7 +44,9 @@ int load(command_t command);
 /**
  * run
  * 
+ * recebe o comando completo digitado pelo usuário
+ * 
  * orquestra o pipeline de execução de comando
  * chama decode, execute e load
  */
-void run(char* strcmd);
+int run(char* cmdstr);

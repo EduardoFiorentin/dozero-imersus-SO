@@ -2,6 +2,7 @@
 #include "../tty/tty.h"
 #include "../lib/include/kstdio.h"
 #include "../global/global.h"
+#include "command.h"
 
 extern tty_t tty_default;
 
@@ -43,5 +44,9 @@ void prompt() {
 
 void kshell() {
     header();
+    // run("clear");
+    // run("setcolor 0 4");
+    // run("version");
+    // run("echo testando o echo");
     prompt();
 }

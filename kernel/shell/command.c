@@ -12,10 +12,10 @@ void exec_clear(uint8_t argc, char *argv[MAX_ARGS]) {
 
 void exec_version(uint8_t argc, char *argv[MAX_ARGS]) {
     kprintf("\n\
-        DUDUNTU version: %s\n \
-        Kernel version: %s\n \
-        Kshell version: %s\n", \
-        SO_VERSION, KERNEL_VERSION, KSHELL_VERSION \
+DUDUNTU version: %s\n \
+Kernel version: %s\n \
+Kshell version: %s\n", \
+SO_VERSION, KERNEL_VERSION, KSHELL_VERSION \
     );
 }
 
