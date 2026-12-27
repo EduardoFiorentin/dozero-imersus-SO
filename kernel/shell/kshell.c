@@ -5,9 +5,12 @@
 
 extern tty_t tty_default;
 
+#define HEADER_BG_COLOR     0
+#define HEADER_TEXT_COLOR   3
+
 void header() {
-    tty_textcolor(&tty_default, 3);
-    tty_backgroundcolor(&tty_default, 15);
+    tty_textcolor(&tty_default, HEADER_TEXT_COLOR);
+    tty_backgroundcolor(&tty_default, HEADER_BG_COLOR);
     
     kprintf("+------------------------------------------------------------------------------+\n");
     kprintf("|                                                                              |\n");
@@ -36,6 +39,7 @@ void prompt() {
     kprintf("$");
     tty_textcolor(&tty_default, fgcolor);
 }
+
 
 void kshell() {
     header();
