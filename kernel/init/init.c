@@ -4,6 +4,7 @@
 #include "../drivers/vga.h"
 #include "../include/stddef.h"
 #include "../include/unistd.h"
+#include "../drivers/keyboard.h"
 
 extern process_t    current_process;
 extern tty_t        tty_default;        // terminal padrão
@@ -49,4 +50,8 @@ void kernel_init() {
     kernel_process.fd_table[STDERR] = &fstdout;
 
     current_process = kernel_process;
+
+    // TODO Acoplamento para teste
+    // remover futuramente
+    keyboard_init(&tty_default);
 }

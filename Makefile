@@ -13,6 +13,7 @@ SOURCES += init.c proc.c fs.c
 SOURCES += inb.asm outb.asm vga.c
 SOURCES += kshell.c command.c commandlist.c 
 SOURCES += interpreter.c tokens.c kstring.c
+SOURCES += keyboard.c
 
 KERNEL_DIRS := $(shell find kernel -type d)
 vpath %.c $(KERNEL_DIRS)

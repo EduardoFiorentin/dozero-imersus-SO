@@ -1,5 +1,5 @@
 #include "tty.h"
-
+#include "../drivers/keyboard.h"
 
 tty_t tty_default;
 
@@ -29,7 +29,14 @@ int tty_read(tty_t *tty, char *buf, int size) {
     
     int i = 0;
     while (i < size) {
-        while(tty->buffer.head == tty->buffer.tail);
+
+        // TODO remover pooling quando tiver interrupção
+        // while(tty->buffer.head == tty->buffer.tail);
+        
+        // TODO Remover acoplamento quando refatorar chamada do keyboard
+        keyboard_read();
+        if (tty->buffer.head == tty->buffer.tail) return 0;
+        
         buf[i++] = tty->buffer.buffer[tty->buffer.tail];
         tty->buffer.tail = (tty->buffer.tail + 1) % TTY_BUFFER_SIZE;
         
@@ -81,10 +88,17 @@ void tty_putchar(tty_t *tty, char c) {
         tty->y++;
         tty->x = 0;
     }
-    if (c != '\n') {
-        tty->driver_putchar(c, tty->x, tty->y, tty->bkcolor, tty->fgcolor);
-        tty->x++;
+    if (c == '\b') {
+        tty->x--;
     }
+    if (c != '\n') {
+        // se for backspace, imprime espaço vazio para
+        //  apagar o caractere daquela posição
+        // senão imprime o caractere normalmente
+        tty->driver_putchar(c != '\b' ? c : ' ', tty->x, tty->y, tty->bkcolor, tty->fgcolor);
+        if (c != '\b') tty->x++;
+    }
+
     tty_setcursorpos(tty, tty->x, tty->y);
 }
 

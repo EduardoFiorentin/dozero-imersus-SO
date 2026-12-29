@@ -2,7 +2,7 @@
 #include "../tty/tty.h"
 #include "../lib/include/kstdio.h"
 #include "../global/global.h"
-#include "command.h"
+#include "../drivers/keyboard.h"
 
 extern tty_t tty_default;
 
@@ -37,16 +37,25 @@ void prompt() {
     tty_textcolor(&tty_default, 3);
     kprintf("~/ ");
     tty_textcolor(&tty_default, 7);
-    kprintf("$");
+    kprintf("$ ");
     tty_textcolor(&tty_default, fgcolor);
 }
 
 
 void kshell() {
     header();
-    // run("clear");
-    // run("setcolor 0 4");
-    // run("version");
-    // run("echo testando o echo");
     prompt();
+    
+    // TODO Remover pooling quando tiver 
+    // interrupções
+    
+    // TODO Acoplamento apenas para teste
+    // Refatorar
+    char buffer[1];
+    while(1) {
+        tty_read(&tty_default, buffer, 1);
+        if (buffer[0]) {
+            kprintf("%c", buffer[0]);
+        }
+    }
 }
