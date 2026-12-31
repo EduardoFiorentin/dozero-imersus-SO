@@ -11,7 +11,7 @@ void exec_clear(uint8_t argc, char *argv[MAX_ARGS]) {
 }
 
 void exec_version(uint8_t argc, char *argv[MAX_ARGS]) {
-    kprintf("\n\
+    kprintf("\
 DUDUNTU version: %s\n \
 Kernel version: %s\n \
 Kshell version: %s\n", \
@@ -41,7 +41,7 @@ void exec_setcolor(uint8_t argc, char *argv[MAX_ARGS]) {
 }
 
 void exec_echo(uint8_t argc, char *argv[MAX_ARGS]) {
-    kprintf("\n");
+    // kprintf("\n");
     for (int i = 0; i < argc; i++) {
         kprintf("%s ",argv[i]);
     }

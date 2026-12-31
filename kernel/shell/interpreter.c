@@ -6,6 +6,7 @@
 extern exec_t commandlist[];
 
 void decode(char tokens[MAX_TOKENS][MAX_TOKEN_LEN], command_t *command, int numtokens) {
+    command->identifier = "";
     for (int i = 0; i < numtokens; i++) {
         // token = token[i];
         if (i == 0) {

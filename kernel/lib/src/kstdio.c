@@ -4,6 +4,7 @@
 #include "../../include/unistd.h"
 
 #define MAX_BUFF 1024
+#define MAX_STRLEN 500
 
 extern void vga_putchar(char, int, int);
 extern tty_t tty_default;
@@ -186,3 +187,34 @@ void print_float(double num, unsigned char nd) {
 void kclear() {
     tty_clear(&tty_default);
 }
+
+
+char kgetc() {
+    char buffer[1];
+    tty_read(&tty_default, buffer, 1);
+    return buffer[0];
+}
+
+void kputc(char c) {
+    kprintf("%c", c);
+}
+
+char* kgets() {
+    static char str[MAX_STRLEN], c;
+    int i = 0;
+
+    do {
+        c = kgetc();
+    
+        if (c == '\b') i--;
+        else if (c && c != '\n') str[i++] = c;
+
+        if (i < 0)  i = 0;
+        else if (c && c != '\n') kputc(c);
+
+    } while (c != '\n');
+    
+    str[i] = 0;
+    return str; 
+}
+

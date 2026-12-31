@@ -3,6 +3,7 @@
 #include "../lib/include/kstdio.h"
 #include "../global/global.h"
 #include "../drivers/keyboard.h"
+#include "command.h"
 
 extern tty_t tty_default;
 
@@ -29,16 +30,18 @@ void header() {
 }
 
 void prompt() {
-    uint32_t fgcolor = tty_default.fgcolor;
-    tty_textcolor(&tty_default, 2);
-    kprintf("root@eduardo");
-    tty_textcolor(&tty_default, 7);
-    kprintf(":");
-    tty_textcolor(&tty_default, 3);
-    kprintf("~/ ");
-    tty_textcolor(&tty_default, 7);
-    kprintf("$ ");
-    tty_textcolor(&tty_default, fgcolor);
+    // uint32_t fgcolor = tty_default.fgcolor;
+    // tty_textcolor(&tty_default, 2);
+    // kprintf("root@eduardo");
+    // tty_textcolor(&tty_default, 7);
+    // kprintf(":");
+    // tty_textcolor(&tty_default, 3);
+    // kprintf("~/ ");
+    // tty_textcolor(&tty_default, 7);
+    // kprintf("$ ");
+    // tty_textcolor(&tty_default, fgcolor);
+    
+    kprintf(" > ");
 }
 
 
@@ -49,13 +52,11 @@ void kshell() {
     // TODO Remover pooling quando tiver 
     // interrupções
     
-    // TODO Acoplamento apenas para teste
-    // Refatorar
-    char buffer[1];
+    char *cmd;    
     while(1) {
-        tty_read(&tty_default, buffer, 1);
-        if (buffer[0]) {
-            kprintf("%c", buffer[0]);
-        }
+        cmd = kgets();
+        kprintf("\n");
+        run(cmd);
+        prompt();
     }
 }
